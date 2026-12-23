@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kaixian Qu – Robotics, ETH Zurich</title>
+  <meta name="description" content="Can robots explore, find things and learn from experience? Kaixian Qu works on these questions. PhD student at the Robotic Systems Lab, ETH Zurich.">
+  <link rel="canonical" href="https://kaixqu.github.io/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Kaixian Qu">
+  <meta property="og:description" content="Can robots explore? Can they find things? Can they learn from experience?">
+  <meta property="og:url" content="https://kaixqu.github.io/">
+  <meta property="og:image" content="https://kaixqu.github.io/media/share.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#cfe8f1">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"Person","name":"Kaixian Qu","url":"https://kaixqu.github.io/","image":"https://kaixqu.github.io/media/kaixian-robots.jpg","jobTitle":"PhD student","affiliation":{"@type":"Organization","name":"Robotic Systems Lab, ETH Zurich"},"sameAs":["https://scholar.google.com/citations?user=9TgpzJQAAAAJ","https://github.com/kaixqu","https://www.linkedin.com/in/kaixian-qu-66a86215a/"]}
+  </script>
+  <script src="site.js" defer></script>
+  <script src="world.js" defer></script>
+  <noscript><style>.stage { background: url(media/house.jpg) center / contain no-repeat; } .asks, .hint, .wish, .turn, .hold, .try, .live { display: none; }</style></noscript>
+</head>
+<body>
+<div class="world" id="top">
+  <header class="top">
+    <a class="name" href="#top"><svg class="mark" viewBox="0 6 57 49" aria-hidden="true"><g class="hop"><path d="M1.5 29C1.5 13.52 9.06 7.5 28.5 7.5S55.5 13.52 55.5 29 47.94 50.5 28.5 50.5 1.5 44.48 1.5 29Z" fill="#ffc62e"/><path d="M6.5 29C6.5 16.46 11.78 12.5 28.5 12.5S50.5 16.46 50.5 29 45.22 45.5 28.5 45.5 6.5 41.54 6.5 29Z" fill="#1c2126"/><g class="face" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"><path class="eye" d="M18 25.3V32.7"/><path class="wink" d="M38.2 24.4 31.2 29 38.2 33.6"/><path class="eye open" d="M39 25.3V32.7"/></g><path class="tail" d="M46 44.5 51 50" stroke="#e8553a" stroke-width="6.4" stroke-linecap="round"/></g></svg><span>Kaixian Qu</span></a>
+    <nav aria-label="Sections">
+      <a href="#work">Work</a>
+      <a href="#papers">Papers</a>
+      <a href="#background">Background</a>
+    </nav>
+  </header>
+
+  <div class="pitch">
+    <h1><button type="button" data-ask="explore">Can robots explore?</button> <button type="button" data-ask="find">Can they find things?</button> <button type="button" data-ask="egg">Can they learn from experience?</button></h1>
+    <p>I work on these questions. <span class="live">Ask my small robot.</span></p>
+  </div>
+
+  <div class="stage">
+    <canvas role="img" aria-label="A small 3D house, open at the top. A round yellow robot walks through it. It stays next to the text and acts out each section of the page."></canvas>
+    <p class="bubble" aria-hidden="true" hidden></p>
+    <span class="tag" aria-hidden="true" hidden></span><span class="tag" aria-hidden="true" hidden></span><span class="tag" aria-hidden="true" hidden></span>
+    <button type="button" class="hold" data-pause>Pause</button>
+  </div>
+
+  <div class="story">
+    <section class="panel" data-act="hero" aria-label="Ask the small robot">
+      <div class="asks">
+        <button type="button" data-ask="explore" aria-pressed="false">Explore the house</button>
+        <button type="button" data-ask="find" aria-pressed="false">Find the elephant</button>
+        <button type="button" data-ask="egg" aria-pressed="false">Move the egg</button>
+        <button type="button" data-ask="tags" aria-pressed="false">Say “I’m hungry”</button>
+        <button type="button" data-ask="gap" aria-pressed="false">Squeeze through the gap</button>
+        <button type="button" data-ask="lamp" aria-pressed="false">Turn on the lamp</button>
+        <button type="button" data-ask="throw" aria-pressed="false">Throw the ball</button>
+      </div>
+      <p class="about">It scatters viewpoints over everything it has seen so far, links them into one graph, and keeps the few best routes to every viewpoint. Then it walks the route that teaches it the most. <a href="https://efficient-beam-search.github.io/">Beam search, IJRR 2026</a></p>
+      <p class="hint">Drag to turn the house. Tap the floor to send the robot there. The light from its face shows what it can see.</p>
+      <p class="status" role="status"></p>
+      <template data-about="explore">It scatters viewpoints over everything it has seen so far, links them into one graph, and keeps the few best routes to every viewpoint. Then it walks the route that teaches it the most. <a href="https://efficient-beam-search.github.io/">Beam search, IJRR 2026</a></template>
+      <template data-about="find">It uses common sense: a toy elephant is more likely to be near toys than near a stove. Tap the floor in the playroom, the living room or the bedroom to hide it yourself. <a href="https://ippon-paper.github.io/">IPPON, 2024</a></template>
+      <template data-about="egg">When something goes wrong, it works out why and remembers the lesson. Ask it a second time and it gets it right straight away. <a href="https://pragmabot.github.io/">PragmaBot, RA-L 2026</a></template>
+      <template data-about="gap">Its shoulders are wider than the gap, but it is slim from the side. Its map keeps track of where it can go for each direction it faces. <a href="https://arxiv.org/abs/2607.01454">SE(2) Navigation Mesh, 2026</a>, led by Shuyang Shi</template>
+      <template data-about="lamp">Which switch belongs to which device? It weighs all the possible connections in the room together, not one at a time. <a href="https://funfact-scenegraph.github.io/">FunFact, CVPR 2026</a>, led by Zhengyu Fu</template>
+      <template data-about="throw">Throwing with the whole body reaches much further than an arm. The real robot landed 28 cm from targets 6 m away, on average. <a href="https://arxiv.org/abs/2506.16986">Whole-body throwing, IROS 2025</a>, led by Yuntao Ma</template>
+      <template data-about="tags">Its map is a list of words with places. Say what you need in plain language and it finds the right place. <a href="https://tag-mapping.github.io/">Tag Map, CoRL 2024</a>, led by Mike Zhang</template>
+    </section>
+
+    <section class="intro" data-act="hello" aria-label="About me">
+      <img class="portrait" src="media/kaixian-robots.jpg" width="1040" height="766" alt="Kaixian Qu in the lab, sitting between legged robots with one hand on a robot’s arm">
+      <p class="lead">Hi, I’m Kaixian, a PhD student at the <a href="https://rsl.ethz.ch/">Robotic Systems Lab</a>, ETH Zurich, advised by Marco Hutter. What the small robot does here comes from research with my colleagues, some of it led by them, and most of it on real robots.</p>
+      <ul class="links">
+          <li><a href="mailto:kaixian.qu@outlook.com">Email</a></li>
+          <li><a href="cv.pdf">CV</a></li>
+          <li><a href="https://scholar.google.com/citations?user=9TgpzJQAAAAJ">Google Scholar</a></li>
+          <li><a href="https://github.com/kaixqu">GitHub</a></li>
+          <li><a href="https://www.linkedin.com/in/kaixian-qu-66a86215a/">LinkedIn</a></li>
+        </ul>
+    </section>
+
+    <section class="vision" data-act="tags" aria-labelledby="vision-h">
+      <h2 id="vision-h">Robots should be easier to ask than to program.</h2>
+      <p>Most robots today repeat what someone prepared for them. I want robots you can bring into a building they have never seen and simply ask. They should look around for themselves, make a plan, notice when something goes wrong, and do better the next time.</p>
+      <form class="wish">
+        <label for="wish">Try it. What do you need?</label>
+        <div><input id="wish" type="text" maxlength="48" autocomplete="off" enterkeyhint="go" placeholder="I’m hungry"><button type="submit">Ask</button></div>
+      </form>
+      <p class="meta">The small robot finds the place on a map made of words. This toy only knows simple wishes. On the real robot, a language model reads the map. <a href="https://tag-mapping.github.io/">Tag Map, CoRL 2024</a>, led by Mike Zhang</p>
+    </section>
+
+    <article id="work" data-act="explore">
+      <h2>Exploring places it has never seen</h2>
+      <p>The robot picks the path that will teach it the most about its surroundings, and replans as it goes. The method beat state-of-the-art planners by at least 20% in one or more of the three tasks we tested. You can use it: the code is open source as <a href="https://github.com/OpenApero/openapero">Open Apero</a>.</p>
+      <div class="clip right"><video poster="media/explore.jpg" width="1280" height="720" muted loop playsinline controls preload="none" aria-label="A red four-legged robot with an arm explores a covered yard, an engine room and a lab, shown at five times normal speed"><source src="media/explore-small-av1.mp4" type="video/mp4; codecs=&quot;av01.0.04M.10&quot;" media="(max-width: 60rem)"><source src="media/explore-small.mp4" type="video/mp4" media="(max-width: 60rem)"><source src="media/explore-av1.mp4" type="video/mp4; codecs=&quot;av01.0.05M.10&quot;"><source src="media/explore.mp4" type="video/mp4"></video></div>
+      <p class="meta">The real robot, 5× speed&nbsp;<span class="sep">·</span> IJRR 2026&nbsp;<span class="sep">·</span> <a href="https://efficient-beam-search.github.io/">Project</a>&nbsp;<span class="sep">·</span> <a href="https://arxiv.org/abs/2604.23327">Paper</a>&nbsp;<span class="sep">·</span> <a href="https://github.com/OpenApero/openapero">Code</a></p>
+      <button type="button" class="try" data-ask="explore">Explore again</button>
+    </article>
+
+    <article data-act="find">
+      <h2>Finding the object you ask for</h2>
+      <p>A language model gives the robot common sense about which things are usually found near each other. Here is the real one, looking for a real toy elephant. Joint work with <span class="nb">co-authors</span> at Google DeepMind.</p>
+      <div class="clip"><video poster="media/find.jpg" width="1280" height="720" muted loop playsinline controls preload="none" aria-label="The robot walks through a kitchen area and a corridor while searching for a toy elephant, shown at five times normal speed"><source src="media/find-small-av1.mp4" type="video/mp4; codecs=&quot;av01.0.04M.10&quot;" media="(max-width: 60rem)"><source src="media/find-small.mp4" type="video/mp4" media="(max-width: 60rem)"><source src="media/find-av1.mp4" type="video/mp4; codecs=&quot;av01.0.05M.10&quot;"><source src="media/find.mp4" type="video/mp4"></video></div>
+      <p class="meta">The real robot, 5× speed&nbsp;<span class="sep">·</span> LangRob workshop 2024&nbsp;<span class="sep">·</span> <a href="https://ippon-paper.github.io/">Project</a>&nbsp;<span class="sep">·</span> <a href="https://arxiv.org/abs/2410.19697">Paper</a></p>
+      <button type="button" class="try" data-ask="find">Hide the elephant again</button>
+    </article>
+
+    <article data-act="egg">
+      <h2>Learning from its own mistakes</h2>
+      <p>It breaks an egg, works out why, and pushes the next one instead. Then it remembers the lesson. Drawing on that memory, it raised its success rate on the first attempt from 22% to 80% across 12 real scenarios.</p>
+      <div class="clip"><video poster="media/learn.jpg" width="1280" height="720" muted loop playsinline controls preload="none" aria-label="A robot arm breaks an egg while picking it up, decides it should push eggs instead, and succeeds on the next try"><source src="media/learn-small-av1.mp4" type="video/mp4; codecs=&quot;av01.0.04M.10&quot;" media="(max-width: 60rem)"><source src="media/learn-small.mp4" type="video/mp4" media="(max-width: 60rem)"><source src="media/learn-av1.mp4" type="video/mp4; codecs=&quot;av01.0.05M.10&quot;"><source src="media/learn.mp4" type="video/mp4"></video></div>
+      <p class="meta">The real robot, 10× speed&nbsp;<span class="sep">·</span> RA-L 2026&nbsp;<span class="sep">·</span> <a href="https://pragmabot.github.io/">Project</a>&nbsp;<span class="sep">·</span> <a href="https://arxiv.org/abs/2507.16713">Paper</a>&nbsp;<span class="sep">·</span> <a href="https://github.com/leggedrobotics/pragmabot">Code</a></p>
+      <button type="button" class="try" data-ask="egg">See if it remembers</button>
+    </article>
+
+    <article data-act="gap">
+      <h2>Getting through tight spaces</h2>
+      <p>A robot with wide shoulders fits through a narrow gap only if it turns sideways. Its map keeps track of that. Blue is where it can stand, facing the way it faces now.</p>
+      <label class="turn"><span>Turn the robot yourself, then let go</span><input type="range" min="0" max="180" value="0"></label>
+      <p class="meta">Led by Shuyang Shi&nbsp;<span class="sep">·</span> Under revision at <span class="nb">T-RO</span>&nbsp;<span class="sep">·</span> <a href="https://arxiv.org/abs/2607.01454">Paper</a></p>
+      <button type="button" class="try" data-ask="gap">Let it try on its own</button>
+    </article>
+
+    <article data-act="throw">
+      <h2>Throwing further than it can reach</h2>
+      <p>Throwing with the whole body reaches much further than an arm does. The real robot landed 28 cm from targets 6 m away, on average.</p>
+      <p class="meta">Led by Yuntao Ma&nbsp;<span class="sep">·</span> IROS 2025&nbsp;<span class="sep">·</span> <a href="https://arxiv.org/abs/2506.16986">Paper</a></p>
+      <button type="button" class="try" data-ask="throw">Throw again</button>
+    </article>
+
+    <article data-act="lamp">
+      <h2>Knowing what belongs to what</h2>
+      <p>It is getting dark, and there are two switches. Which one is for the lamp? The robot weighs all the possible connections in the room together, not one at a time.</p>
+      <p class="meta">Led by Zhengyu Fu&nbsp;<span class="sep">·</span> CVPR 2026&nbsp;<span class="sep">·</span> <a href="https://funfact-scenegraph.github.io/">Project</a>&nbsp;<span class="sep">·</span> <a href="https://arxiv.org/abs/2604.03696">Paper</a></p>
+      <button type="button" class="try" data-ask="lamp">Switch it off and try again</button>
+    </article>
+
+    <section id="papers" data-act="read" aria-labelledby="papers-h">
+      <h2 id="papers-h">Papers</h2>
+      <p class="live">The small robot reads along and tells you what each one is about.</p>
+      <ol class="papers">
+        <li class="first" data-say="To learn something hard, start from both ends and meet in the middle.">
+          <span class="year">2027</span>
+          <div>
+            <h3><a href="https://arxiv.org/abs/2610.03395">Bidirectional Voronoi-biased Exploration Curriculum for Reinforcement Learning</a></h3>
+            <p class="authors">Juri Pfammatter, <b>Kaixian Qu</b>, Clemens Schwarke, Victor Klemm, Marco Hutter</p>
+            <p class="venue">International Conference on Learning Representations (ICLR), accepted</p>
+          </div>
+        </li>
+        <li class="first" data-say="This is how I choose where to look next.">
+          <span class="year">2026</span>
+          <div>
+            <h3><a href="https://arxiv.org/abs/2604.23327">An Efficient Beam Search Algorithm for Active Perception in Mobile Robotics</a></h3>
+            <p class="authors"><b>Kaixian Qu</b>, Han Wang, Victor Klemm, Cesar Cadena, Marco Hutter</p>
+            <p class="venue">The International Journal of Robotics Research (IJRR)&nbsp;<span class="sep">·</span> <a href="https://doi.org/10.1177/02783649261455911">Journal</a>&nbsp;<span class="sep">·</span> <a href="https://efficient-beam-search.github.io/">Project</a>&nbsp;<span class="sep">·</span> <a href="https://github.com/OpenApero/openapero">Code</a></p>
+          </div>
+        </li>
+        <li data-say="This is why I push eggs now.">
+          <span class="year" aria-hidden="true"></span>
+          <div>
+            <h3><a href="https://arxiv.org/abs/2507.16713">A Pragmatist Robot: Learning to Plan Tasks by Experiencing the Real World</a></h3>
+            <p class="authors"><b>Kaixian Qu</b>, Guowei Lan, René Zurbrügg, Changan Chen, Christopher E. Mower, Haitham Bou-Ammar, Marco Hutter</p>
+            <p class="venue">IEEE Robotics and Automation Letters (RA-L)&nbsp;<span class="sep">·</span> <a href="https://ieeexplore.ieee.org/document/11419794">Journal</a>&nbsp;<span class="sep">·</span> <a href="https://pragmabot.github.io/">Project</a>&nbsp;<span class="sep">·</span> <a href="https://github.com/leggedrobotics/pragmabot">Code</a></p>
+          </div>
+        </li>
+        <li data-say="This one connects robots like me to language models.">
+          <span class="year" aria-hidden="true"></span>
+          <div>
+            <h3><a href="https://doi.org/10.1038/s42256-026-01186-z">A Robot Operating System Framework for Using Large Language Models in Embodied AI</a></h3>
+            <p class="authors">Christopher E. Mower, Yuhui Wan, Hongzhan Yu, …, <b>Kaixian Qu</b>, …, Haitham Bou-Ammar</p>
+            <p class="venue">Nature Machine Intelligence&nbsp;<span class="sep">·</span> <a href="https://arxiv.org/abs/2406.19741">arXiv</a></p>
+          </div>
+        </li>
+        <li data-say="This one works out which switch belongs to which lamp.">
+          <span class="year" aria-hidden="true"></span>
+          <div>
+            <h3><a href="https://arxiv.org/abs/2604.03696">FunFact: Building Probabilistic Functional 3D Scene Graphs via Factor-Graph Reasoning</a></h3>
+            <p class="authors">Zhengyu Fu, René Zurbrügg, <b>Kaixian Qu</b>, Marc Pollefeys, Marco Hutter, Hermann Blum, Zuria Bauer</p>
+            <p class="venue">Conference on Computer Vision and Pattern Recognition (CVPR)&nbsp;<span class="sep">·</span> <a href="https://funfact-scenegraph.github.io/">Project</a></p>
+          </div>
+        </li>
+        <li data-say="This is how I know when to turn sideways.">
+          <span class="year" aria-hidden="true"></span>
+          <div>
+            <h3><a href="https://arxiv.org/abs/2607.01454">SE(2) Navigation Mesh</a></h3>
+            <p class="authors">Shuyang Shi, <b>Kaixian Qu</b>, Changan Chen, Ines Kast, Yuntao Ma, Marco Hutter</p>
+            <p class="venue">Under revision at IEEE Transactions on Robotics <span class="nb">(T-RO)</span></p>
+          </div>
+        </li>
+        <li data-say="For my big cousins: where to touch the world next.">
+          <span class="year" aria-hidden="true"></span>
+          <div>
+            <h3><a href="https://arxiv.org/abs/2610.31608">Humanoid Mobility via Attention-based Contacts</a></h3>
+            <p class="authors">Junzhe He, Kehan Wen, Chong Zhang, Clemens Schwarke, Zewei Zhang, <b>Kaixian Qu</b>, Siyuan Hu, Matthias Müller, Vladlen Koltun, Marco Hutter</p>
+            <p class="venue">Submitted to Science Robotics</p>
+          </div>
+        </li>
+        <li data-say="Watch someone steer a robot, and guess what they want.">
+          <span class="year" aria-hidden="true"></span>
+          <div>
+            <h3><a href="https://arxiv.org/abs/2611.16419">I See What You Want: Decoding Hierarchical Operator Intent from Visual Teleoperation History</a></h3>
+            <p class="authors">Xiangyi Jia, <b>Kaixian Qu</b>, Shengzhi Wang, Chenyu Yang, Robert Katzschmann, Marco Hutter</p>
+            <p class="venue">arXiv preprint&nbsp;<span class="sep">·</span> <a href="https://see-want.github.io/">Project</a></p>
+          </div>
+        </li>
+        <li data-say="A good planner can still make a dangerous plan. Careful!">
+          <span class="year" aria-hidden="true"></span>
+          <div>
+            <h3><a href="https://arxiv.org/abs/2604.18463">Using Large Language Models for Embodied Planning Introduces Systematic Safety Risks</a></h3>
+            <p class="authors">Tao Zhang, <b>Kaixian Qu</b>, Zhibin Li, Jiajun Wu, Marco Hutter, Manling Li, Fan Shi</p>
+            <p class="venue">arXiv preprint&nbsp;<span class="sep">·</span> <a href="https://despite-safety.github.io/">Project</a></p>
+          </div>
+        </li>
+        <li class="first" data-say="Throw with your whole body, not just your arm.">
+          <span class="year">2025</span>
+          <div>
+            <h3><a href="https://arxiv.org/abs/2506.16986">Learning Accurate Whole-body Throwing with High-frequency Residual Policy and Pullback Tube Acceleration</a></h3>
+            <p class="authors">Yuntao Ma, Yang Liu, <b>Kaixian Qu</b>, Marco Hutter</p>
+            <p class="venue">International Conference on Intelligent Robots and Systems (IROS)</p>
+          </div>
+        </li>
+        <li class="first" data-say="My map is made of words. That is enough to find the fridge.">
+          <span class="year">2024</span>
+          <div>
+            <h3><a href="https://arxiv.org/abs/2409.15451">Tag Map: A Text-Based Map for Spatial Reasoning and Navigation with Large Language Models</a></h3>
+            <p class="authors">Mike Zhang, <b>Kaixian Qu</b>, Vaishakh Patil, Cesar Cadena, Marco Hutter</p>
+            <p class="venue">Conference on Robot Learning (CoRL)&nbsp;<span class="sep">·</span> <a href="https://tag-mapping.github.io/">Project</a></p>
+          </div>
+        </li>
+        <li data-say="No elephants in the kitchen. That is common sense.">
+          <span class="year" aria-hidden="true"></span>
+          <div>
+            <h3><a href="https://arxiv.org/abs/2410.19697">IPPON: Common Sense Guided Informative Path Planning for Object Goal Navigation</a></h3>
+            <p class="authors"><b>Kaixian Qu</b>, Jie Tan, Tingnan Zhang, Fei Xia, Cesar Cadena, Marco Hutter</p>
+            <p class="venue">Workshop on Language and Robot Learning&nbsp;<span class="sep">·</span> <a href="https://ippon-paper.github.io/">Project</a></p>
+          </div>
+        </li>
+        <li class="first" data-say="Think far ahead, but watch your next step.">
+          <span class="year">2023</span>
+          <div>
+            <h3><a href="https://doi.org/10.1109/TRO.2023.3302239">LSTP: Long Short-Term Motion Planning for Legged and Legged-Wheeled Systems</a></h3>
+            <p class="authors">Edo Jelavic*, <b>Kaixian Qu</b>*, Farbod Farshidian, Marco Hutter</p>
+            <p class="venue">IEEE Transactions on Robotics <span class="nb">(T-RO)</span></p>
+          </div>
+        </li>
+      </ol>
+      <p class="note">* Equal contribution</p>
+    </section>
+
+    <section id="background" aria-labelledby="bg-h">
+      <h2 id="bg-h">Background</h2>
+      <dl class="rows">
+        <div><dt>2023–now</dt><dd><strong>PhD student, ETH Zurich</strong><br>Robotic Systems Lab. Head teaching assistant for Robot Dynamics in 2025.</dd></div>
+        <div><dt>2022</dt><dd><strong>Software intern, ANYbotics</strong><br>Navigation team.</dd></div>
+        <div><dt>2019–2022</dt><dd><strong>MSc in Robotics, Systems and Control, ETH Zurich</strong><br>ETH Medal for an outstanding Master’s thesis. Excellence Scholarship.</dd></div>
+        <div><dt>2018</dt><dd><strong>Research assistant, Virginia Tech</strong><br>Real-time robotic systems.</dd></div>
+        <div><dt>2015–2019</dt><dd><strong>BEng in Mechanical Engineering, Tongji University</strong><br>First Prize, Hirschvogel Excellent Dissertation Award.</dd></div>
+        <div><dt>Reviewing</dt><dd>ICRA, IROS, CoRL, RA-L and T-FR.</dd></div>
+      </dl>
+    </section>
+
+    <footer data-act="bed">
+      <svg class="mark big" viewBox="0 6 57 49" aria-hidden="true"><g class="hop"><path d="M1.5 29C1.5 13.52 9.06 7.5 28.5 7.5S55.5 13.52 55.5 29 47.94 50.5 28.5 50.5 1.5 44.48 1.5 29Z" fill="#ffc62e"/><path d="M6.5 29C6.5 16.46 11.78 12.5 28.5 12.5S50.5 16.46 50.5 29 45.22 45.5 28.5 45.5 6.5 41.54 6.5 29Z" fill="#1c2126"/><g class="face" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"><path class="eye" d="M18 25.3V32.7"/><path class="wink" d="M38.2 24.4 31.2 29 38.2 33.6"/><path class="eye open" d="M39 25.3V32.7"/></g><path class="tail" d="M46 44.5 51 50" stroke="#e8553a" stroke-width="6.4" stroke-linecap="round"/></g></svg>
+      <h2>The robot has gone to bed. You can still write to me.</h2>
+      <p class="mail"><a href="mailto:kaixian.qu@outlook.com">kaixian.qu@outlook.com</a></p>
+      <p class="meta">Updated December 2026</p>
+    </footer>
+  </div>
+</div>
+</body>
+</html>
