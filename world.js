@@ -530,8 +530,9 @@
   const SKY = { day: [0.812, 0.91, 0.945], gold: [0.984, 0.878, 0.71], night: [0.149, 0.184, 0.306] }, sky = SKY.day.slice(); let skyT = SKY.day, warm = 0;
   const ACTS = { hero: {}, hello: { zoom: 3 }, tags: {}, explore: { yaw: 0.78 }, find: { yaw: 0.45 }, egg: {}, gap: { yaw: 0.5 }, throw: { yaw: 0.78, sky: 'gold' }, lamp: { yaw: 0.7, sky: 'night' }, read: { yaw: 0.95, zoom: 2.5, sky: 'night' }, bed: { yaw: 0.5, zoom: 2.3, sky: 'night' } };
   const acts = [...root.querySelectorAll('[data-act]')], papers = [...root.querySelectorAll('[data-say]')], themeMeta = document.querySelector('meta[name=theme-color]'); let scrolled = true, hover = null;
+  const side = matchMedia('(min-width: 60rem), (min-width: 40rem) and (orientation: landscape)');                                               // text next to the house, not under it (style.css)
   function onScroll() {
-    scrolled = false; const wide = innerWidth >= 960, b = stage.getBoundingClientRect(), line = wide ? innerHeight * 0.6 : b.bottom + (innerHeight - b.bottom) * 0.5; let cur = acts[0], box = null;
+    scrolled = false; const wide = side.matches, b = stage.getBoundingClientRect(), line = wide ? innerHeight * 0.6 : b.bottom + (innerHeight - b.bottom) * 0.5; let cur = acts[0], box = null;
     for (const e of acts) { const r = e.getBoundingClientRect(); if (r.top <= line) { cur = e; box = r; } }
     scrub = box && cur !== acts[0] ? clamp((line - box.top) / max(1, box.height), 0, 1) - 0.5 : 0;
     if (cur !== act) { const first = !act; act = cur; const s = ACTS[act.dataset.act] || {}, k = s.sky || 'day'; skyT = SKY[k]; base.day = k === 'night' ? 0.3 : 1; dayT = base.day; warm = k === 'gold' ? 1 : 0; cam.yawT = s.yaw || 0.6; actWait = first ? 0 : 0.3; root.classList.toggle('night', k === 'night'); if (themeMeta) themeMeta.content = 'rgb(' + skyT.map(v => Math.round(v * 255)) + ')'; }
@@ -598,7 +599,7 @@
   function camera(dt) {
     const y = cam.yaw = ease(cam.yaw, clamp(cam.yawT - scrub * 0.42, 0.06, 1.42), drag ? 12 : 4, dt), p = cam.pitch, r = [cos(y), 0, -sin(y)], u = [-sin(y) * sin(p), cos(p), -cos(y) * sin(p)], f = [-sin(y) * cos(p), -sin(p), -cos(y) * cos(p)];
     let a0 = 1e9, a1 = -1e9, b0 = 1e9, b1 = -1e9; for (const x of [-0.35, HW + 0.35]) for (const z of [-0.35, HD + 0.35]) for (const h of [-0.3, x < 1 || z < 1 ? 1.55 : 0.2]) { const s = x * r[0] + z * r[2], t = x * u[0] + h * u[1] + z * u[2]; a0 = min(a0, s); a1 = max(a1, s); b0 = min(b0, t); b1 = max(b1, t); }
-    const fit = min(cam.W * 0.97 / (a1 - a0), cam.H * 0.95 / (b1 - b0)), narrow = cam.W < 620 && innerWidth < 960, Z = !calm && (job || !atHome()) && ZOOM[now] || [1, 1.35];
+    const fit = min(cam.W * 0.97 / (a1 - a0), cam.H * 0.95 / (b1 - b0)), narrow = cam.W < 620 && innerWidth < 960, Z = !calm && (job || !atHome()) && ZOOM[now] || [1, 1.08];
     cam.zoom = ease(cam.zoom, calm ? 1 : Z[narrow ? 1 : 0], 2.2, dt); cam.ppu = fit * cam.zoom; const k = clamp((cam.zoom - 1) * 2.2, 0, 1) * 0.8;
     if (sky.some((v, i) => abs(v - skyT[i]) > 0.002)) { sky.forEach((v, i) => { sky[i] = ease(v, skyT[i], 2.2, dt); if (abs(sky[i] - skyT[i]) <= 0.002) sky[i] = skyT[i]; }); document.documentElement.style.setProperty('--sky', 'rgb(' + sky.map(v => (v * 255).toFixed(1)) + ')'); }
     glowing = ease(glowing, warm, 2.2, dt);

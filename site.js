@@ -31,7 +31,7 @@
      than the window (the papers) scrolls freely inside. CSS scroll snapping jumps back after a few turns of a mouse wheel, so it is
      only used on phones (style.css). */
   if (!calm) (function () {
-    var frames = document.querySelectorAll('.pitch, .story > *'), wide = matchMedia('(min-width: 60rem)'), last = scrollY, dir = 0, input = -1e9, mine = false, held = false, timer = 0, glide = null;
+    var frames = document.querySelectorAll('.pitch, .story > *'), wide = matchMedia('(min-width: 60rem), (min-width: 40rem) and (orientation: landscape)'), last = scrollY, dir = 0, input = -1e9, mine = false, held = false, timer = 0, glide = null;
     function go(way, on, back) { glide = { way: way, on: on, back: back }; scrollTo({ top: on, behavior: 'smooth' }); }
     function settle() {
       glide = null; if (!mine || held || !wide.matches || window.visualViewport && visualViewport.scale > 1.01) return;

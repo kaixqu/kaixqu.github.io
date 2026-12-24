@@ -21,7 +21,7 @@ html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; background: var(
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 body { font: 400 1.0625rem/1.55 Archivo, system-ui, sans-serif; }
 
-.world { position: relative; display: grid; grid-template-columns: minmax(0, 31rem) minmax(0, 1fr); column-gap: 1.5rem; padding-left: max(2.5rem, (100vw - 90rem) / 2); background: var(--sky); color: var(--ink); overflow-x: clip; transition: color .9s; }
+.world { position: relative; display: grid; grid-template-columns: minmax(0, min(31rem, 48vw)) minmax(0, 1fr); column-gap: 1.5rem; padding-left: max(2.5rem, (100vw - 90rem) / 2); background: var(--sky); color: var(--ink); overflow-x: clip; transition: color .9s; }
 .world.night { --ink: #f4f0e8; --soft: #bcc4d8; --rule: rgb(255 255 255 / .2); --link: #ffd257; }
 
 a { color: inherit; text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); text-decoration-thickness: 1px; text-underline-offset: .2em; }
@@ -137,14 +137,16 @@ nav a:hover { color: #a92c17; }
 @keyframes blink { 0%, 95.5%, 100% { transform: scaleY(1); } 97.5% { transform: scaleY(.1); } }
 @media (prefers-reduced-motion: reduce) { .mark .eye { animation: none; } .world, .meta, .venue, .authors, .note { transition: none; } }
 
-/* Phones and small windows: the house on top, the text underneath */
-@media (max-width: 59.99rem) {
+/* Phones held upright and small windows: the house on top, the text underneath. A phone held sideways keeps the two columns.
+   site.js and world.js ask for the opposite of this query */
+@media (max-width: 39.99rem), (max-width: 59.99rem) and (orientation: portrait) {
   html { scroll-snap-type: y proximity; }      /* larger screens: site.js */
   .pitch, .story > * { scroll-snap-align: start; }
   .pitch { scroll-margin-top: 8rem; }
   .world { grid-template-columns: minmax(0, 1fr); padding-left: 0; }
   .top { height: auto; padding: 1.1rem 1.25rem .8rem; }
   nav { position: static; padding: 0; background: none; font-weight: 400; }
+  nav a { display: block; padding-block: .45rem; }
   .pitch { grid-row: 2; min-height: 0; padding: .4rem 1.25rem 1.6rem; }
   .stage { grid-column: 1; grid-row: 3; height: 42vh; height: 42svh; background: var(--sky); }
   .stage canvas { mask: none; }
@@ -156,12 +158,17 @@ nav a:hover { color: #a92c17; }
   .about { min-height: 7.6em; }
   .portrait { width: 100%; }
   .lead { font-size: 1.15rem; }
-  .word { font-size: .72rem; padding: .05rem .42rem; }
-  .hold { right: .6rem; bottom: .5rem; font-size: .8rem; }
   .asks button { font-size: .95rem; padding: .5rem .9rem; }
   .rows > div { grid-template-columns: minmax(0, 1fr); }
   .papers li { grid-template-columns: minmax(0, 1fr); }
   .papers li:not(.first) .year { display: none; }
   .note { padding-left: 0; }
+}
+@media (max-width: 59.99rem) {
+  .links { justify-content: space-between; gap: 0 .5rem; width: 100%; max-width: 26rem; font-size: min(.97rem, 4.1vw); }
+  .links a { display: block; padding-block: .45rem; }                              /* easier to hit with a thumb */
+  .pitch > .links { margin-top: .7rem; }
+  .word { font-size: .72rem; padding: .05rem .42rem; }
+  .hold { right: .6rem; bottom: .5rem; font-size: .8rem; }
 }
 @media print { .stage, .pause, .try, .asks { display: none; } .story > * { min-height: 0; } }
