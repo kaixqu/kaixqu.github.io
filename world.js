@@ -157,7 +157,8 @@
 
   /* ---------- things that move ---------- */
   const SHELL = '#ffc62e', INK = '#1c2126', BONE = '#fffaf0', JOINT = '#39424a', RED = '#e8553a', GLOW = '#ffffff', GL = 1.25, LIT = 3;   // GL: glossy plastic, LIT: status light
-  const bar = (x0, y0, x1, y1) => at(chain(T((x0 + x1) / 2, (y0 + y1) / 2, 0), RZ(atan2(y1 - y0, x1 - x0) - PI / 2)), () => blob(0, 0, 0, 0.022, hypot(x1 - x0, y1 - y0) / 2 + 0.018, 0.016, GLOW, 0.7, 2, 10, 8));
+  const FACE = { x: 0.0956, y: 0.2155, h: 0.0735, w: 0.0672 };                      // the logo's eyes, 0.0105 to a unit: distance from the middle, height on the head, half the length, how far the arrow points back. Change both together
+  const bar = (x0, y0, x1, y1) => at(chain(T((x0 + x1) / 2, (y0 + y1) / 2, 0), RZ(atan2(y1 - y0, x1 - x0) - PI / 2)), () => blob(0, 0, 0, 0.024, hypot(x1 - x0, y1 - y0) / 2 + 0.02, 0.016, GLOW, 0.7, 2, 10, 8));
   // Blanket and pillow are soft sheets: grids of points, laid anew whenever something under or on them moves.
   // Blanket rows go from the foot of the bed to its open edge (position along it, white lining or not), columns from side to side.
   const BED = { x: 5.07, z: 7.15, made: 6.18, open: 5.32, tucked: 6.05 }, CLOTH = { u: [[-2, 0], [-1, 0]], v: [-1.2, -1.1], at: 0 }, PILLOW = { x: 6.5, y: 0.345, h: 0.15, rx: 0.27, rz: 0.46, n: 26, m: 34, at: 0 }, sheet = { e: BED.made, to: BED.made, k: 0, kT: 0, key: '', body: null, head: null };
@@ -183,8 +184,8 @@
       at(chain(T(0, 0.445, -0.03), RX(-0.12)), () => { rod(0, -0.02, 0, 0.05, 0.03, 0.035, INK, 1, 14); rod(0, 0, 0, 0.011, 0.009, 0.13, INK, 1, 8); });
     }),
     ears: part(() => { for (const s of [-1, 1]) at(chain(T(s * 0.27, 0.22, -0.005), RZ(-s * PI / 2)), () => rod(0, 0.044, 0, 0.074, 0.07, 0.008, GLOW, LIT, 22)); blob(0, 0.585, -0.047, 0.04, 0.04, 0.04, GLOW, 1, LIT, 12, 10); }),
-    eye: part(() => bar(0, -0.045, 0, 0.045)),
-    wink: part(() => { bar(-0.035, 0, 0.04, 0.055); bar(-0.035, 0, 0.04, -0.055); }),
+    eye: part(() => bar(0, -FACE.h, 0, FACE.h)),
+    half: part(() => bar(0, 0, 0, -FACE.h)),                                         // half of the right eye, from its outer end to the middle
     upper: part(() => { blob(0, 0, 0, 0.07, 0.07, 0.07, SHELL, 0.85, GL, 14, 10); blob(0, -0.085, 0, 0.036, 0.075, 0.036, JOINT, 0.8, 1, 10, 8); }),
     fore: part(() => { blob(0, 0, 0, 0.042, 0.042, 0.042, INK, 1, 1, 10, 8); blob(0, -0.075, 0, 0.056, 0.066, 0.056, SHELL, 0.62, GL, 14, 10); rod(0, -0.145, 0, 0.044, 0.05, 0.016, BONE, GL, 14); }),
     hand: part(() => { blob(0, -0.012, 0, 0.042, 0.032, 0.042, INK, 0.8, 1, 12, 8); for (const [x, z] of [[-0.03, 0.014], [0.03, 0.014], [0, -0.032]]) { blob(x * 1.15, -0.048, z * 1.15, 0.016, 0.03, 0.017, BONE, 0.8, GL, 8, 8); blob(x * 0.95, -0.076, z * 0.95, 0.013, 0.016, 0.014, JOINT, 0.8, 1, 8, 6); } }),
@@ -237,7 +238,7 @@
   }
 
   /* ---------- the robot ---------- */
-  const R = { x: 5.2, z: 4.0, yaw: 0.5, head: 0, nod: 0, lean: 0, crouch: 0, hop: 0, hopT: 0, mood: 'ok', blink: 2, arm: [0, 0], armT: [0, 0], splay: 0.12, headT: 0, nodT: 0, leanT: 0, crouchT: 0, lie: 0, up: 0, smile: 0, touch: [null, null], hold: [0, 0], holdT: [0, 0], palm: null };
+  const R = { x: 5.2, z: 4.0, yaw: 0.5, head: 0, nod: 0, lean: 0, crouch: 0, hop: 0, hopT: 0, mood: 'ok', blink: 2, arm: [0, 0], armT: [0, 0], splay: 0.12, headT: 0, nodT: 0, leanT: 0, crouchT: 0, lie: 0, up: 0, smile: 0, wink: 0, touch: [null, null], hold: [0, 0], holdT: [0, 0], palm: null };
   const RANGE = 4.4, FOV = 1.6;
   let cone = [], sight = 0, lens = [0, 0, 0], seenN = 0, roomW, curious = null, freeN = 0;
   for (let i = 0; i < N; i++) if (!solid[i]) freeN++;
@@ -258,11 +259,13 @@
   function knowAll() { seen.fill(1); seenN = freeN; items.forEach(o => { o.seen = true; }); }
 
   /* ---------- planning, as in "An Efficient Beam Search Algorithm for Active Perception" ----------
-     A graph of viewpoints covers everything seen so far and grows with it. New viewpoints keep a minimum
-     distance to old ones, and edges only join viewpoints within reach (a random annulus graph). The search
+     A rapidly-exploring random annulus graph (RRAG) covers everything seen so far and grows with it. Every viewpoint
+     keeps a minimum distance to all others, and all pairs within reach with a free straight line between them are linked,
+     also when that line is only discovered later. A viewpoint that nothing can be linked to is left out, so there is
+     always one connected graph. Reach is at least twice the minimum distance, as the paper asks for. The search
      keeps the best few routes to every node (node-wise beam search), ranked by new area seen per metre walked.
      Area that two viewpoints on a route both see counts once, and turning costs a little. */
-  let graph = [], viz = null; const NEAR = 0.6, REACH = 1.55, BEAM = 3; let enough = 0.13;
+  let graph = [], viz = null; const NEAR = 0.7, REACH = 1.5, SPREAD = 9, BEAM = 3; let enough = 0.13;
   const CW = GW / 2, CN = CW * GH / 2, coarse = i => (i / GW >> 1) * CW + (i % GW >> 1), roomC = new Uint8Array(CN), stamp = new Int32Array(CN); let stampId = 0;
   for (let i = 0; i < CN; i++) roomC[i] = roomAt((i % CW + 0.5) * 2 * Q, (floor(i / CW) + 0.5) * 2 * Q);
   // What would the robot see for the first time from here, facing the best way? n.cells lists the unseen patches.
@@ -277,15 +280,21 @@
     if (g < enough) n.cells = []; else n.g = g;
   }
   const PATCH = 0.04;
-  function grow(tries) {
-    const free = []; for (let i = 0; i < N; i++) if (known(i)) free.push(i); if (!free.length) return;
-    for (let t = -2; t < tries; t++) {
-      let x, z; if (t < 0) { x = t < -1 ? 2.35 : 1.15; z = GAP; if (!known(cell(x, z))) continue; } else { const i = free[floor(random() * free.length)]; x = (i % GW + random()) * Q; z = (floor(i / GW) + random()) * Q; }
-      if (graph.some(n => hypot(n.x - x, n.z - z) < (t < 0 ? 0.2 : NEAR))) continue;
-      const adj = []; graph.forEach((n, j) => { const d = hypot(n.x - x, n.z - z); if (d < REACH && seg(x, z, n.x, n.z, known)) adj.push([j, d]); });
-      if (graph.length && !adj.length) continue;
-      const k = graph.length; graph.push({ x: x, z: z, g: 1, yaw: 0, adj: adj, born: clock }); adj.forEach(e => graph[e[0]].adj.push([k, e[1]]));
+  const DOORS = [[2.35, GAP], [1.15, GAP]];                                        // one viewpoint on each side of the narrow gap
+  function link(j, i, d) { const t = max(clock, graph[j].born); graph[i].adj.push([j, d, t]); graph[j].adj.push([i, d, t]); }   // t: when the line starts to grow from j to i
+  function add(x, z, near) {
+    if (graph.some(n => hypot(n.x - x, n.z - z) < near)) return false;
+    const adj = []; graph.forEach((n, j) => { const d = hypot(n.x - x, n.z - z); if (d < REACH && seg(x, z, n.x, n.z, known)) adj.push([j, d]); }); if (!adj.length) return false;
+    graph.push({ x: x, z: z, g: 1, yaw: 0, adj: [], born: min(...adj.map(([j, d]) => max(clock, graph[j].born) + d / SPREAD)) }); for (const [j, d] of adj) link(j, graph.length - 1, d); return true;
+  }
+  function grow() {
+    let free = []; for (let i = 0; i < N; i++) if (known(i)) free.push([random(), (i % GW + random()) * Q, (floor(i / GW) + random()) * Q]); free.sort((a, b) => a[0] - b[0]);
+    free = free.filter(([, x, z]) => DOORS.every(p => hypot(p[0] - x, p[1] - z) >= NEAR));
+    for (let n = -1; n !== graph.length;) {                                        // until every known spot is close to a viewpoint
+      n = graph.length; for (const [x, z] of DOORS) if (known(cell(x, z))) add(x, z, 0.2);
+      free = free.filter(([, x, z]) => graph.every(v => hypot(v.x - x, v.z - z) >= NEAR) && !add(x, z, NEAR));
     }
+    graph.forEach((a, i) => { for (let j = 0; j < i; j++) { const b = graph[j], d = hypot(a.x - b.x, a.z - b.z); if (d < REACH && !a.adj.some(e => e[0] === j) && seg(a.x, a.z, b.x, b.z, known)) link(j, i, d); } });   // lines that have become free since
     graph.forEach(n => { if (n.g) gain(n); });
   }
   const TURN = 0.4, LOOK = 1.1;
@@ -302,14 +311,14 @@
     let first = []; graph.forEach((n, j) => { const d = hypot(n.x - R.x, n.z - R.z); if (d < REACH && seg(R.x, R.z, n.x, n.z, known)) first.push([j, max(d, 0.05)]); });
     if (!first.length) { const f = flood(R.x, R.z, known); let b = -1, bd = 1e9; graph.forEach((n, j) => { const d = f.d[cell(n.x, n.z)]; if (d < bd) { bd = d; b = j; } }); if (b < 0) return null; first = [[b, bd / 100]]; }
     const better = (a, b) => a.r !== b.r ? a.r > b.r : a.c < b.c;
-    const keep = graph.map(() => []), edges = []; let layer = [start()], best = null;
+    const keep = graph.map(() => []), edges = [], drawn = new Set(); let layer = [start()], best = null;
     for (let depth = 0; depth < 22 && layer.length; depth++) {
       const nextLayer = [];
       for (const s of layer) { if (s.dead) continue; for (const [j, d] of s.i < 0 ? first : graph[s.i].adj) {
         let loop = false; for (let q = s; q; q = q.up) if (q.i === j) { loop = true; break; } if (loop) continue;
         const k = keep[j], t = step(s, j, d); if (k.length >= BEAM && !better(t, k[BEAM - 1])) continue;
         claim(t); k.push(t); k.sort((a, b) => better(a, b) ? -1 : 1); if (k.length > BEAM) k.pop().dead = true;
-        nextLayer.push(t); if (edges.length < 260) edges.push([s.i, j, depth]); if (t.dg && (!best || better(t, best))) best = t;
+        nextLayer.push(t); const e = min(s.i, j) * 1000 + max(s.i, j); if (!drawn.has(e)) { drawn.add(e); edges.push([s.i, j, depth]); } if (t.dg && (!best || better(t, best))) best = t;
       } }
       layer = nextLayer;
     }
@@ -370,7 +379,7 @@
     if (!known(cell(R.x, R.z))) { let b = 9, to = null; for (let i = 0; i < GW * GH; i++) if (known(i)) { const x = (i % GW + 0.5) * Q, z = (floor(i / GW) + 0.5) * Q, d = hypot(x - R.x, z - R.z); if (d < b) { b = d; to = [x, z]; } } if (to) yield* stepTo(to[0], to[1]); }   // too close to furniture to plan from: step back first
     let rest0 = null; graph.push({ x: R.x, z: R.z, g: 1, yaw: 0, adj: [], born: clock });   // the graph grows from where the robot stands
     for (let round = 0; round < 250; round++) {
-      grow(150); const path = plan(rest0); rest0 = null;
+      grow(); const path = plan(rest0); rest0 = null;
       if (!path) { if (!goal || enough < 0.004) return false; enough /= 3; graph.forEach(n => { n.did = []; n.g = 1; }); continue; }   // nothing yet: check the small corners too
       if (!round) yield* wait(0.7);
       for (let i = 0; i < path.length; i++) {
@@ -445,7 +454,7 @@
       const w = WORDS.find(o => o.re.test(wish)); if (!w) { say('I have no word for that on my map. Try food, books or sleep.', 6); for (const h of [0.5, -0.5, 0.5, 0]) { R.headT = h; yield* wait(0.28); } yield* wait(4); showWords(false); return; }
       showWords(true, w); say(w.say); yield* wait(0.7); yield* goTo(w.go[0], w.go[1]); yield* face(atan2(w.at[0] - R.x, w.at[2] - R.z)); R.mood = 'happy'; say('Here it is.'); yield* wait(0.5); yield* face(cam.yawT); yield* cheer(); yield* wait(3);
     },
-    *hello() { knowAll(); yield* goTo(5.2, 4.0); yield* face(cam.yawT); R.mood = 'happy'; say('Kaixian and friends taught me everything I know.', 6); R.armT = [0, 2.75]; for (let i = 0; i < 7; i++) { R.splay = i % 2 ? 0.2 : 0.75; yield* wait(0.24); } R.armT = [0, 0]; R.splay = 0.12; yield* wait(2.5); },
+    *hello() { knowAll(); yield* goTo(5.2, 4.0); yield* face(cam.yawT); R.mood = 'happy'; say('Kaixian and friends taught me everything I know.', 6); R.armT = [0, 2.75]; for (let i = 0; i < 7; i++) { R.splay = i % 2 ? 0.2 : 0.75; yield* wait(0.24); } R.armT = [0, 0]; R.splay = 0.12; yield* wait(2.5); if (scrollY < 80) say('Scroll down and I’ll show you.', 6); yield* wait(2.5); },
     // the slider: turn in front of the gap, and walk through once the shoulders fit
     *turn() {
       knowAll(); foot = true; if (hypot(R.x - 2.42, R.z - GAP) > 0.1) yield* goTo(2.42, GAP); turnGo = false;
@@ -511,7 +520,7 @@
     asks.forEach(e => { if (e.dataset.ask === id) e.setAttribute('aria-pressed', 'true'); else if (e.hasAttribute('aria-pressed')) e.setAttribute('aria-pressed', 'false'); }); if (notes[id]) about.innerHTML = notes[id];
     if (paused) setPaused(false);
   }
-  const atHome = () => !act || act === acts[0];
+  const atHome = () => !act || act.dataset.act === 'hero';
   function setPaused(p) { paused = p; bPause.textContent = p ? 'Play' : 'Pause'; }
   asks.forEach(e => e.addEventListener('click', () => { touched = true; ask(e.dataset.ask, e.dataset.wish); if (e.dataset.wish && field) field.value = e.dataset.wish; }));
   const wishForm = q('.wish'); if (wishForm) wishForm.addEventListener('submit', e => { e.preventDefault(); touched = true; ask('tags', field.value.trim().slice(0, 48)); });
@@ -526,7 +535,10 @@
     for (const e of acts) { const r = e.getBoundingClientRect(); if (r.top <= line) { cur = e; box = r; } }
     scrub = box && cur !== acts[0] ? clamp((line - box.top) / max(1, box.height), 0, 1) - 0.5 : 0;
     if (cur !== act) { const first = !act; act = cur; const s = ACTS[act.dataset.act] || {}, k = s.sky || 'day'; skyT = SKY[k]; base.day = k === 'night' ? 0.3 : 1; dayT = base.day; warm = k === 'gold' ? 1 : 0; cam.yawT = s.yaw || 0.6; actWait = first ? 0 : 0.3; root.classList.toggle('night', k === 'night'); if (themeMeta) themeMeta.content = 'rgb(' + skyT.map(v => Math.round(v * 255)) + ')'; }
-    let p = null; if (!hover) for (const e of papers) { const r = e.getBoundingClientRect(); if (r.top <= line - 20 && r.bottom > 0) p = e; } pick(hover || p);
+    let p = null; if (!hover && papers.length) {                                     // the reading line starts at the first paper and reaches the last one together with the end of the list
+      const y0 = wide ? 0 : b.bottom, H = innerHeight - y0, s = papers[0].closest('section').getBoundingClientRect(), a = papers[0].getBoundingClientRect().top - s.top, z = H - (s.bottom - papers[papers.length - 1].getBoundingClientRect().top), at = y0 + 30 + mix(a, z, clamp((y0 - s.top) / max(1, s.height - H), 0, 1));
+      for (const e of papers) if (e.getBoundingClientRect().top <= at) p = e;
+    } pick(hover || p);
   }
   function pick(p) { papers.forEach(e => e.classList.toggle('on', e === p && act && act.dataset.act === 'read')); const t = p ? p.dataset.say : ''; if (t && t !== paperLine) { paperLine = t; tell(t); } }
   function pose(id) {                                                                  // reduced motion: no walking, just the right picture
@@ -549,7 +561,7 @@
     + 'if(vC.a>1.5){o=vec4(vC.a>2.5?b*uTint:b,1.);return;}float d=max(dot(n,uSun),0.);vec2 e=vec2(.0006,.0014);float s=0.;s+=texture(uSh,vec3(vS.xy+e.xy,vS.z-.004));s+=texture(uSh,vec3(vS.xy+vec2(-e.y,e.x),vS.z-.004));s+=texture(uSh,vec3(vS.xy-e.xy,vS.z-.004));s+=texture(uSh,vec3(vS.xy+vec2(e.y,-e.x),vS.z-.004));s*=.25;'
     + 'float ao=mix(1.-.38*m.g,1.,clamp(vW.y*2.2,0.,1.));vec3 a=mix(vec3(.50,.50,.58),vec3(.66,.68,.74),n.y*.5+.5)*ao;vec3 c=b*(a+d*s*vec3(.50,.46,.38));c*=mix(vec3(.30,.36,.60),vec3(1.),uDay)*mix(vec3(1.),vec3(1.07,.95,.80),uWarm);'
     + 'vec3 l=uLamp.xyz-vW;float r=dot(l,l);c+=b*vec3(1.,.74,.36)*uLamp.w*(.25+max(dot(n,normalize(l)),0.))*1.25/(1.+r*.55);c+=b*uGlow;if(uLens.w>.01){float v=seenBy(n)*uLens.w;c=mix(c,c*vec3(1.05,1.,.86)+vec3(.15,.11,.01),v);}if(vC.a>1.1){float h=max(dot(n,normalize(uSun+uEye)),0.),f=1.-max(dot(n,uEye),0.);c+=(pow(h,60.)*.75*s+pow(h,9.)*.10+f*f*f*.16)*mix(.4,1.,uDay);}o=vec4(c,1.);}';
-  const VS2 = '#version 300 es\nin vec3 aP;in vec4 aC;uniform mat4 uVP;out vec4 vC;void main(){vC=aC;gl_Position=uVP*vec4(aP,1.);}', FS2 = '#version 300 es\nprecision mediump float;in vec4 vC;out vec4 o;void main(){o=vC;}';
+  const VS2 = '#version 300 es\nin vec3 aP;in vec4 aC;uniform mat4 uVP;out vec4 vC;void main(){vC=aC;gl_Position=uVP*vec4(aP,1.);}', FS2 = '#version 300 es\nprecision mediump float;in vec4 vC;uniform float uA;out vec4 o;void main(){o=vec4(vC.rgb,vC.a*uA);}';
   const VS3 = '#version 300 es\nin vec3 aP;uniform mat4 uVP,uM;void main(){gl_Position=uVP*uM*vec4(aP,1.);}', FS3 = '#version 300 es\nprecision mediump float;void main(){}';
   function program(v, f) { const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) { const h = gl.createShader(t); gl.shaderSource(h, s); gl.compileShader(h); if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(h)); gl.attachShader(p, h); } ['aP', 'aN', 'aC'].forEach((n, i) => gl.bindAttribLocation(p, i, n)); gl.linkProgram(p); const u = {}; for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) { const n = gl.getActiveUniform(p, i).name; u[n] = gl.getUniformLocation(p, n); } return { p: p, u: u }; }
   const main = program(VS, FS), flat = program(VS2, FS2), depth = program(VS3, FS3);
@@ -582,7 +594,7 @@
   const sunDir = (() => { const v = [0.42, 1, 0.5], l = hypot(...v); return v.map(a => a / l); })();
   const LVP = (() => { const f = sunDir.map(a => -a), l = hypot(f[2], f[0]), r = [-f[2] / l, 0, f[0] / l], u = [r[1] * f[2] - r[2] * f[1], r[2] * f[0] - r[0] * f[2], r[0] * f[1] - r[1] * f[0]]; return ortho([5.2, 0.3, 4], r, u, f, 1 / 7, 1 / 7, 1 / 9, 0, 0); })();
   const cam = { yaw: 0.6, yawT: 0.6, pitch: 0.86, x: HW / 2, z: HD / 2, zoom: 1, ppu: 50, W: 1, H: 1, r: null, u: null };
-  let VP, scale = 1; const ZOOM = { egg: [2.3, 2.8], gap: [1.6, 2.1], turn: [1.9, 2.4], lamp: [1.6, 2.1], hello: [2.9, 3.1], read: [2.4, 2.8], bed: [2.2, 2.7], throw: [1, 1], tags: [1, 1.1] };
+  let VP, scale = 1; const ZOOM = { egg: [2.3, 2.8], gap: [1.6, 2.1], turn: [1.9, 2.4], lamp: [1.6, 2.1], hello: [2.1, 2.6], read: [2.4, 2.8], bed: [2.2, 2.7], throw: [1, 1], tags: [1, 1.1] };
   function camera(dt) {
     const y = cam.yaw = ease(cam.yaw, clamp(cam.yawT - scrub * 0.42, 0.06, 1.42), drag ? 12 : 4, dt), p = cam.pitch, r = [cos(y), 0, -sin(y)], u = [-sin(y) * sin(p), cos(p), -cos(y) * sin(p)], f = [-sin(y) * cos(p), -sin(p), -cos(y) * cos(p)];
     let a0 = 1e9, a1 = -1e9, b0 = 1e9, b1 = -1e9; for (const x of [-0.35, HW + 0.35]) for (const z of [-0.35, HD + 0.35]) for (const h of [-0.3, x < 1 || z < 1 ? 1.55 : 0.2]) { const s = x * r[0] + z * r[2], t = x * u[0] + h * u[1] + z * u[2]; a0 = min(a0, s); a1 = max(a1, s); b0 = min(b0, t); b1 = max(b1, t); }
@@ -598,7 +610,7 @@
   const toScreen = (x, y, z) => [cam.W / 2 + (x * cam.r[0] + z * cam.r[2] - cam.s) * cam.ppu, cam.H / 2 - (x * cam.u[0] + y * cam.u[1] + z * cam.u[2] - cam.t) * cam.ppu];
   function toFloor(px, py) { const s = (px - cam.W / 2) / cam.ppu + cam.s, t = (cam.H / 2 - py) / cam.ppu + cam.t, [a, , b] = cam.r, [c, , d] = cam.u, D = a * d - b * c; return [(s * d - b * t) / D, (a * t - c * s) / D]; }
 
-  let list, ov, baked = false;                                                                    // solid parts and see-through floor marks for this frame
+  let list, ov, web, baked = false;                                                                    // solid parts and see-through floor marks for this frame
   const WHITE = [1, 1, 1], put = (p, m, light, tint) => list.push([p, m instanceof Float32Array ? m : new Float32Array(m), light || 0, tint || WHITE]);
   const O1 = [0.91, 0.24, 0.13], tri = (a, b, c, col, al) => { for (const p of [a, b, c]) ov.push(p[0], p[1], p[2], col[0], col[1], col[2], al); };
   function ribbon(a, b, w, col, al) { const dx = b[0] - a[0], dz = b[2] - a[2], l = hypot(dx, dz) || 1, nx = -dz / l * w / 2, nz = dx / l * w / 2, p = [a[0] + nx, a[1], a[2] + nz], q2 = [a[0] - nx, a[1], a[2] - nz], r = [b[0] + nx, b[1], b[2] + nz], s = [b[0] - nx, b[1], b[2] - nz]; tri(p, q2, r, col, al); tri(q2, s, r, col, al); }
@@ -687,9 +699,11 @@
     const twist = 0.17 * sin(p) * f * busy, body = chain(B, T(-cos(p) * 0.012 * a, hip - 0.03, 0), RY(twist), RX(R.lean + 0.07 * f), RZ(cos(p) * 0.035 * a)); put(P.torso, body);   // shoulders turn against the hips
     const head = chain(body, T(0, 0.355, 0), RY(R.head - twist), RX(R.nod - 0.26 - R.lean * 0.5 - 0.05 * f), RZ(cos(p) * -0.03 * a)); put(P.head, head);
     const mode = R.mood !== 'ok' ? R.mood : viz && viz.on && viz.t < 0.6 ? 'think' : 'ok'; glow = glow.map((g, i) => ease(g, LAMP[mode][i], 10, dt)); put(P.ears, head, 0, glow); put(P.chest, body, 0, glow);
-    const shut = R.mood === 'sleep' || R.blink < 0.12 ? 0.12 : 1, sad = R.mood === 'sad', ey = 0.207, ez = 0.262; lens = mul(head, T(0, ey, ez)).slice(12, 15);
-    put(P.eye, chain(head, T(-0.085, ey, ez), RZ(sad ? -0.45 : 0), S(1, shut * (sad ? 0.75 : 1), 1)));
-    if (R.mood === 'happy' || R.smile > 0 && R.mood === 'ok') put(P.wink, chain(head, T(0.085, ey, ez))); else put(P.eye, chain(head, T(0.085, ey, ez), RZ(sad ? 0.45 : 0), S(1, shut * (sad ? 0.75 : 1), 1)));
+    const shut = R.mood === 'sleep' || R.blink < 0.12 ? 0.12 : 1, sad = R.mood === 'sad', ey = FACE.y, ez = 0.267; lens = mul(head, T(0, ey, ez)).slice(12, 15);
+    put(P.eye, chain(head, T(-FACE.x, ey, ez), RZ(sad ? -0.45 : 0), S(1, shut * (sad ? 0.75 : 1), 1)));
+    R.wink = ease(R.wink, R.mood === 'happy' || R.smile > 0 && R.mood === 'ok' ? 1 : 0, 20, dt);   // the right eye mirrors the left one; for the K its middle moves back until it is an arrow
+    if (R.wink > 0.03) for (const s of [1, -1]) { const back = FACE.w * R.wink; put(P.half, chain(head, T(FACE.x, ey + s * FACE.h, ez), RZ(atan2(-back, s * FACE.h)), S(1, hypot(back, FACE.h) / FACE.h, 1))); }
+    else put(P.eye, chain(head, T(FACE.x, ey, ez), RZ(sad ? 0.45 : 0), S(1, shut * (sad ? 0.75 : 1), 1)));
     // carried things sit between the hands; free hands follow their pose, or a point in the world
     const local = p => { const d = [p[0] - body[12], p[1] - body[13], p[2] - body[14]], k = SIZE * SIZE; return [dot(d, body.slice(0, 3)) / k, dot(d, body.slice(4, 7)) / k, dot(d, body.slice(8, 11)) / k]; };
     let grip = null; for (const [o, half] of [[O.parcel, 0.17], [O.ball, 0.125]]) if (o.held) {
@@ -715,7 +729,7 @@
     gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, farTex); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, RAYS, FAR, gl.RED, gl.UNSIGNED_BYTE, reachOf); gl.activeTexture(gl.TEXTURE0);
   }
   function scene(dt) {
-    list = []; ov = []; put(house, S(1)); placeRobot(dt);
+    list = []; ov = []; web = []; put(house, S(1)); placeRobot(dt);
     put(P.banana, chain(T(home.banana[0], 0.455, home.banana[1]), RY(0.35), S(1.45))); const e = O.egg; if (e.s > 0.01) put(P.egg, chain(T(e.x, e.y + (e.roll ? 0.085 : 0), e.z), RZ(e.roll), T(0, e.roll ? -0.105 : 0, 0), S(e.s))); if (O.splat) put(P.splat, chain(T(O.splat.x, O.splat.y, O.splat.z), S(1.35 * O.splat.s)));
     put(P.parcel, chain(T(O.parcel.x, O.parcel.y, O.parcel.z), RY(O.parcel.yaw))); put(P.ball, chain(T(O.ball.x, O.ball.y, O.ball.z), RX(O.ball.spin))); LAMPS.slice(0, 2).forEach(l => put(P.shade, T(...l), l === lampAt ? lampOn * 0.9 : 0)); if (lampAt === LAMPS[2]) put(P.bulb, T(...lampAt), lampOn * 0.9);
     soften(); put(P.cloth, S(1)); put(P.pillow, S(1));
@@ -723,10 +737,12 @@
     sight = calm ? 0 : ease(sight, job && (now === 'explore' || now === 'find') && !R.lie && R.mood !== 'sleep' ? 1 : 0, 6, dt); if (sight > 0.01) shine();
     if (viz) {
       const fade = viz.fade, at2 = i => i < 0 ? [viz.x, 0.034, viz.z] : [graph[i].x, 0.034, graph[i].z];
-      graph.forEach((n, i) => n.adj.forEach(([j]) => { if (j < i) ribbon(at2(i), at2(j), 0.018, [0.2, 0.24, 0.3], 0.3 * fade); }));
-      const reachD = viz.t * 16; viz.edges.forEach(([a, b, d]) => { if (d < reachD) ribbon(at2(a), at2(b), 0.026, O1, clamp(0.55 - (reachD - d) * 0.035, 0.1, 0.55) * fade); });
-      graph.forEach(n => { const g = n.g ? 0.05 + min(0.085, 0.045 * Math.sqrt(n.g)) : 0.032, pop = clamp((clock - n.born) * 5, 0, 1); if (n.g) { for (const s of [-1, 1]) tri([n.x + sin(n.yaw + s) * g, 0.04, n.z + cos(n.yaw + s) * g], [n.x + sin(n.yaw) * g * 2, 0.04, n.z + cos(n.yaw) * g * 2], [n.x, 0.04, n.z], O1, 0.95 * fade); } disc(n.x, 0.042, n.z, g * pop, n.g ? O1 : [0.36, 0.4, 0.46], (n.g ? 0.95 : 0.6) * fade); });
-      let a = [viz.x, 0.05, viz.z]; const shownLen = viz.t * 9 - 1.5; viz.path.forEach((j, k) => { if (k > shownLen) return; const b = [graph[j].x, 0.05, graph[j].z]; ribbon(a, b, 0.075, O1, 0.95 * fade); disc(b[0], 0.052, b[2], 0.0375, O1, 0.95 * fade); a = b; });
+      const ink = [0.13, 0.17, 0.25], born = i => i < 0 || clock >= graph[i].born, other = ov; ov = web;
+      graph.forEach((n, i) => n.adj.forEach(([j, d, t]) => { if (j > i || clock <= t) return; const a = at2(j), b = at2(i), k = min(1, (clock - t) * SPREAD / d); ribbon(a, [mix(a[0], b[0], k), a[1], mix(a[2], b[2], k)], 0.026, ink, 0.5 * fade); }));   // grows out of the older viewpoint, so what you see is connected at any moment
+      const reachD = viz.t * 16; viz.edges.forEach(([a, b, d]) => { if (d < reachD && born(a) && born(b)) ribbon(at2(a), at2(b), 0.03, O1, clamp(0.6 - (reachD - d) * 0.035, 0, 0.6) * fade); });
+      graph.forEach((n, i) => { if (!born(i)) return; const pop = min(1, (clock - n.born) * 5), g = pop * (n.g ? 0.05 + min(0.085, 0.045 * Math.sqrt(n.g)) : 0.042); if (n.g) { for (const s of [-1, 1]) tri([n.x + sin(n.yaw + s) * g, 0.04, n.z + cos(n.yaw + s) * g], [n.x + sin(n.yaw) * g * 2, 0.04, n.z + cos(n.yaw) * g * 2], [n.x, 0.04, n.z], O1, 0.95 * fade); } disc(n.x, 0.042, n.z, g, n.g ? O1 : ink, (n.g ? 0.95 : 0.75) * fade); });
+      let a = [viz.x, 0.05, viz.z]; const shownLen = viz.t * 9 - 1.5; viz.path.every((j, k) => { if (k > shownLen || !born(j)) return false; const b = [graph[j].x, 0.05, graph[j].z]; ribbon(a, b, 0.075, O1, 0.95 * fade); disc(b[0], 0.052, b[2], 0.0375, O1, 0.95 * fade); a = b; return true; });
+      ov = other;
     }
     if (foot) {                                                                     // where the robot could stand, facing the way it faces now
       const yaw = R.yaw, blue = [0.2, 0.52, 0.86]; for (let j = 46; j < GH; j++) { let from = -1; for (let i = 0; i <= 34; i++) { const ok = i < 34 && fits((i + 0.5) * Q, (j + 0.5) * Q, yaw); if (ok && from < 0) from = i; if (!ok && from >= 0) { const x0 = from * Q, x1 = i * Q, z0 = j * Q, z1 = z0 + Q; tri([x0, 0.021, z0], [x1, 0.021, z0], [x1, 0.021, z1], blue, 0.42); tri([x0, 0.021, z0], [x1, 0.021, z1], [x0, 0.021, z1], blue, 0.42); from = -1; } } }
@@ -744,9 +760,10 @@
     const u = main.u; gl.useProgram(main.p); gl.uniformMatrix4fv(u.uVP, false, VP); gl.uniformMatrix4fv(u.uL, false, LVP); gl.uniform3fv(u.uSun, sunDir); gl.uniform1f(u.uDay, day); gl.uniform1f(u.uWarm, glowing); gl.uniform4f(u.uLamp, lampAt[0], lampAt[1], lampAt[2] + 0.12, lampOn * mix(1, 0.3, day));
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, shTex); gl.uniform1i(u.uSh, 1); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, map); gl.uniform1i(u.uMap, 0);
     gl.uniform3fv(u.uEye, cam.eye); gl.uniform1i(u.uFar, 2); gl.uniform4f(u.uLens, lens[0], lens[1], lens[2], sight); gl.uniform2f(u.uLook, sin(R.yaw + R.head), cos(R.yaw + R.head));
-    for (const [p, m, light, tint] of list) { gl.uniformMatrix4fv(u.uM, false, m); gl.uniform1f(u.uGlow, light); gl.uniform3fv(u.uTint, tint); gl.drawElements(gl.TRIANGLES, p.n, gl.UNSIGNED_INT, p.s * 4); }
-    gl.useProgram(flat.p); gl.uniformMatrix4fv(flat.u.uVP, false, VP); gl.bindVertexArray(vao2); gl.bindBuffer(gl.ARRAY_BUFFER, buf2); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(ov), gl.DYNAMIC_DRAW);
-    gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.drawArrays(gl.TRIANGLES, 0, ov.length / 7); gl.depthMask(true); gl.disable(gl.BLEND);
+    const solids = l => { gl.useProgram(main.p); gl.bindVertexArray(vao); for (const [p, m, light, tint] of l) { gl.uniformMatrix4fv(u.uM, false, m); gl.uniform1f(u.uGlow, light); gl.uniform3fv(u.uTint, tint); gl.drawElements(gl.TRIANGLES, p.n, gl.UNSIGNED_INT, p.s * 4); } };
+    const marks = (v, a) => { if (!v.length) return; gl.useProgram(flat.p); gl.uniformMatrix4fv(flat.u.uVP, false, VP); gl.uniform1f(flat.u.uA, a); gl.bindVertexArray(vao2); gl.bindBuffer(gl.ARRAY_BUFFER, buf2); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.DYNAMIC_DRAW); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.drawArrays(gl.TRIANGLES, 0, v.length / 7); gl.depthMask(true); gl.disable(gl.BLEND); };
+    solids(list.slice(0, 1)); gl.depthFunc(gl.GREATER); marks(web, 0.4); gl.depthFunc(gl.LESS);   // the graph shows faintly through the walls, so it does not seem to break at a door
+    solids(list.slice(1)); marks(web, 1); marks(ov, 1);
     // speech bubble and percentage tags are ordinary page text
     if (!bubble.hidden) {
       const [x, y] = toScreen(R.x + 0.95 * R.lie, 1.36 + R.hop + 0.02 * R.lie, R.z), w = bubble.offsetWidth, h = bubble.offsetHeight, X = clamp(x - w / 2, 6, max(6, cam.W - w - 6)), Y = max(4, y - h - 10);

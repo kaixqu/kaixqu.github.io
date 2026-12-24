@@ -26,7 +26,7 @@
 <body>
 <div class="world" id="top">
   <header class="top">
-    <a class="name" href="#top"><svg class="mark" viewBox="0 6 57 49" aria-hidden="true"><g class="hop"><path d="M1.5 29C1.5 13.52 9.06 7.5 28.5 7.5S55.5 13.52 55.5 29 47.94 50.5 28.5 50.5 1.5 44.48 1.5 29Z" fill="#ffc62e"/><path d="M6.5 29C6.5 16.46 11.78 12.5 28.5 12.5S50.5 16.46 50.5 29 45.22 45.5 28.5 45.5 6.5 41.54 6.5 29Z" fill="#1c2126"/><g class="face" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"><path class="eye" d="M18 25.3V32.7"/><path class="wink" d="M38.2 24.4 31.2 29 38.2 33.6"/><path class="eye open" d="M39 25.3V32.7"/></g><path class="tail" d="M46 44.5 51 50" stroke="#e8553a" stroke-width="6.4" stroke-linecap="round"/></g></svg><span>Kaixian Qu</span></a>
+    <a class="name" href="#top"><svg class="mark" viewBox="0 6 57 49" aria-hidden="true"><g class="hop"><path d="M1.5 29C1.5 13.52 9.06 7.5 28.5 7.5S55.5 13.52 55.5 29 47.94 50.5 28.5 50.5 1.5 44.48 1.5 29Z" fill="#ffc62e"/><path d="M6.5 29C6.5 16.46 11.78 12.5 28.5 12.5S50.5 16.46 50.5 29 45.22 45.5 28.5 45.5 6.5 41.54 6.5 29Z" fill="#1c2126"/><g class="face" fill="none" stroke="#fff" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"><path class="eye" d="M19.4 21V35"/><path class="wink" d="M37.6 21 31.2 28 37.6 35"/></g><path class="tail" d="M46 44.5 51 50" stroke="#e8553a" stroke-width="6.4" stroke-linecap="round"/></g></svg><span>Kaixian Qu</span></a>
     <nav aria-label="Sections">
       <a href="#work">Work</a>
       <a href="#papers">Papers</a>
@@ -34,10 +34,18 @@
     </nav>
   </header>
 
-  <div class="pitch">
-    <h1><button type="button" data-ask="explore">Can robots explore?</button> <button type="button" data-ask="find">Can they find things?</button> <button type="button" data-ask="egg">Can they learn from experience?</button></h1>
-    <p>I work on these questions. <span class="live">Ask my small robot.</span></p>
-  </div>
+  <section class="pitch" data-act="hello" aria-label="About me">
+    <h1>Hi, I’m Kaixian Qu.</h1>
+    <img class="portrait" src="media/kaixian-robots.jpg" width="1040" height="766" fetchpriority="high" alt="Kaixian Qu in the lab, sitting between legged robots with one hand on a robot’s arm">
+    <p class="lead">I’m a PhD student at the <a href="https://rsl.ethz.ch/">Robotic Systems Lab</a>, ETH Zurich, advised by Marco Hutter. I work on robots that explore, find things and learn from experience.</p>
+    <ul class="links">
+      <li><a href="mailto:kaixian.qu@outlook.com">Email</a></li>
+      <li><a href="cv.pdf">CV</a></li>
+      <li><a href="https://scholar.google.com/citations?user=9TgpzJQAAAAJ">Google Scholar</a></li>
+      <li><a href="https://github.com/kaixqu">GitHub</a></li>
+      <li><a href="https://www.linkedin.com/in/kaixian-qu-66a86215a/">LinkedIn</a></li>
+    </ul>
+  </section>
 
   <div class="stage">
     <canvas role="img" aria-label="A small 3D house, open at the top. A round yellow robot walks through it. It stays next to the text and acts out each section of the page."></canvas>
@@ -48,6 +56,8 @@
 
   <div class="story">
     <section class="panel" data-act="hero" aria-label="Ask the small robot">
+      <h2 class="questions"><button type="button" data-ask="explore">Can robots explore?</button> <button type="button" data-ask="find">Can they find things?</button> <button type="button" data-ask="egg">Can they learn from experience?</button></h2>
+      <p>I work on these questions with my colleagues. Some of the work is led by them, and most of it runs on real robots. <span class="live">Ask my small robot.</span></p>
       <div class="asks">
         <button type="button" data-ask="explore" aria-pressed="false">Explore the house</button>
         <button type="button" data-ask="find" aria-pressed="false">Find the elephant</button>
@@ -67,18 +77,6 @@
       <template data-about="lamp">Which switch belongs to which device? It weighs all the possible connections in the room together, not one at a time. <a href="https://funfact-scenegraph.github.io/">FunFact, CVPR 2026</a>, led by Zhengyu Fu</template>
       <template data-about="throw">Throwing with the whole body reaches much further than an arm. The real robot landed 28 cm from targets 6 m away, on average. <a href="https://arxiv.org/abs/2506.16986">Whole-body throwing, IROS 2025</a>, led by Yuntao Ma</template>
       <template data-about="tags">Its map is a list of words with places. Say what you need in plain language and it finds the right place. <a href="https://tag-mapping.github.io/">Tag Map, CoRL 2024</a>, led by Mike Zhang</template>
-    </section>
-
-    <section class="intro" data-act="hello" aria-label="About me">
-      <img class="portrait" src="media/kaixian-robots.jpg" width="1040" height="766" alt="Kaixian Qu in the lab, sitting between legged robots with one hand on a robot’s arm">
-      <p class="lead">Hi, I’m Kaixian, a PhD student at the <a href="https://rsl.ethz.ch/">Robotic Systems Lab</a>, ETH Zurich, advised by Marco Hutter. What the small robot does here comes from research with my colleagues, some of it led by them, and most of it on real robots.</p>
-      <ul class="links">
-          <li><a href="mailto:kaixian.qu@outlook.com">Email</a></li>
-          <li><a href="cv.pdf">CV</a></li>
-          <li><a href="https://scholar.google.com/citations?user=9TgpzJQAAAAJ">Google Scholar</a></li>
-          <li><a href="https://github.com/kaixqu">GitHub</a></li>
-          <li><a href="https://www.linkedin.com/in/kaixian-qu-66a86215a/">LinkedIn</a></li>
-        </ul>
     </section>
 
     <section class="vision" data-act="tags" aria-labelledby="vision-h">
@@ -262,7 +260,7 @@
     </section>
 
     <footer data-act="bed">
-      <svg class="mark big" viewBox="0 6 57 49" aria-hidden="true"><g class="hop"><path d="M1.5 29C1.5 13.52 9.06 7.5 28.5 7.5S55.5 13.52 55.5 29 47.94 50.5 28.5 50.5 1.5 44.48 1.5 29Z" fill="#ffc62e"/><path d="M6.5 29C6.5 16.46 11.78 12.5 28.5 12.5S50.5 16.46 50.5 29 45.22 45.5 28.5 45.5 6.5 41.54 6.5 29Z" fill="#1c2126"/><g class="face" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"><path class="eye" d="M18 25.3V32.7"/><path class="wink" d="M38.2 24.4 31.2 29 38.2 33.6"/><path class="eye open" d="M39 25.3V32.7"/></g><path class="tail" d="M46 44.5 51 50" stroke="#e8553a" stroke-width="6.4" stroke-linecap="round"/></g></svg>
+      <svg class="mark big" viewBox="0 6 57 49" aria-hidden="true"><g class="hop"><path d="M1.5 29C1.5 13.52 9.06 7.5 28.5 7.5S55.5 13.52 55.5 29 47.94 50.5 28.5 50.5 1.5 44.48 1.5 29Z" fill="#ffc62e"/><path d="M6.5 29C6.5 16.46 11.78 12.5 28.5 12.5S50.5 16.46 50.5 29 45.22 45.5 28.5 45.5 6.5 41.54 6.5 29Z" fill="#1c2126"/><g class="face" fill="none" stroke="#fff" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"><path class="eye" d="M19.4 21V35"/><path class="wink" d="M37.6 21 31.2 28 37.6 35"/></g><path class="tail" d="M46 44.5 51 50" stroke="#e8553a" stroke-width="6.4" stroke-linecap="round"/></g></svg>
       <h2>The robot has gone to bed. You can still write to me.</h2>
       <p class="mail"><a href="mailto:kaixian.qu@outlook.com">kaixian.qu@outlook.com</a></p>
       <p class="meta">Updated December 2026</p>
